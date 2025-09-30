@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Dialy Flow</title>
+      <link rel="stylesheet" href="MainStyles.css">
+  </head>
+  <body>
+      <div class="container">
+          <!-- Header -->
+          <header class="header">
+              <div class="logo">🎨 DAILY FLOW [To-Do-App]</div>
+              <div class="user-controls">
+                  <span id="user-email" class="hidden"></span>
+                  <button class="btn btn-secondary" id="account-btn" onclick="showAccountSettings()">Account</button>
+                  <button class="btn btn-primary" id="auth-btn" onclick="toggleAuth()">Sign In</button>
+              </div>
+          </header>
+
+          <!-- Welcome Screen (Logged Out) -->
+          <div id="welcome-screen" class="welcome-screen">
+              <h1>Dialy Flow [TO-DO-List]</h1>
+              <p>Organize your tasks with beautiful, colorful lists. Drag and drop to reorder, click to edit, and share with anyone. Make your productivity as vibrant as your ideas!</p>
+              <div style="display: flex; gap: 20px; justify-content: center; margin-top: 30px;">
+                  <button class="btn btn-primary" onclick="showRegister()">Get Started</button>
+                  <button class="btn btn-secondary" onclick="showLogin()">Sign In</button>
+              </div>
+          </div>
+
+          <!-- Registration Form -->
+          <div id="register-form" class="form-container hidden">
+              <h2 style="text-align: center; margin-bottom: 30px;">Create Account</h2>
+              <form onsubmit="register(event)">
+                  <div class="form-group">
+                      <label class="form-label" for="reg-email">Email Address</label>
+                      <input type="email" id="reg-email" class="form-input" required>
+                      <div id="reg-error" class="error-message"></div>
+                  </div>
+                  <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+              </form>
+              <p style="text-align: center; margin-top: 20px; color: #666;">
+                  Already have an account? <a href="#" onclick="showLogin()" style="color: #4a90e2;">Sign in</a>
+              </p>
+          </div>
+
+          <!-- Login Form -->
+          <div id="login-form" class="form-container hidden">
+              <h2 style="text-align: center; margin-bottom: 30px;">Sign In</h2>
+              <form onsubmit="login(event)">
+                  <div class="form-group">
+                      <label class="form-label" for="login-email">Email Address</label>
+                      <input type="email" id="login-email" class="form-input" required>
+                  </div>
+                  <div class="form-group">
+                      <label class="form-label" for="login-password">Password</label>
+                      <input type="password" id="login-password" class="form-input" required>
+                      <div id="login-error" class="error-message"></div>
+                  </div>
+                  <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+              </form>
+              <p style="text-align: center; margin-top: 20px; color: #666;">
+                  Don't have an account? <a href="#" onclick="showRegister()" style="color: #4a90e2;">Create one</a> |
+                  <a href="#" onclick="showForgotPassword()" style="color: #4a90e2;">Forgot password?</a>
+              </p>
+          </div>
+
+          <!-- Account Settings -->
+          <div id="account-settings" class="form-container hidden">
+              <h2 style="text-align: center; margin-bottom: 30px;">Account Settings</h2>
+              <div class="form-group">
+                  <label class="form-label" for="account-email">Email Address</label>
+                  <input type="email" id="account-email" class="form-input">
+                  <button class="btn btn-secondary" onclick="updateEmail()" style="margin-top: 10px;">Update Email</button>
+              </div>
+              <div class="form-group">
+                  <label class="form-label" for="new-password">New Password</label>
+                  <input type="password" id="new-password" class="form-input">
+                  <button class="btn btn-secondary" onclick="updatePassword()" style="margin-top: 10px;">Update Password</button>
+              </div>
+              <div style="border-top: 1px solid #eee; padding-top: 20px; margin-top: 30px;">
+                  <button class="btn btn-primary" onclick="deleteAccount()" style="background: #e74c3c;">Delete Account</button>
+              </div>
+              <button class="btn btn-secondary" onclick="showList()" style="width: 100%; margin-top: 20px;">Back to List</button>
+          </div>
+
+          <!-- Main List Interface -->
+          <div id="list-interface" class="list-container hidden">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                  <h2 class="list-title">My List</h2>
+                  <button class="btn btn-secondary" onclick="toggleShareLink()">📤 Share</button>
+              </div>
+              
+              <div id="share-section" class="share-link hidden">
+                  <strong>Share this list:</strong>
+                  <div class="share-url" onclick="copyShareLink()" id="share-url">
+                      https://dailyflow.com/shared/abc123def456
+                  </div>
+                  <small style="color: #666;">Click to copy • Others can view but not edit</small>
+              </div>
+
+              <div id="list-items" class="list-items">
+                  <!-- List items will be populated here -->
+              </div>
+
+              <div class="add-item">
+                  <input type="text" id="new-item-input" class="add-input" placeholder="Add a new item..." onkeypress="handleEnter(event)">
+                  <button class="btn btn-primary" onclick="addItem()">Add</button>
+              </div>
+          </div>
+      </div>
+
+      <!-- Delete Confirmation Modal -->
+      <div id="delete-confirm" class="delete-confirm">
+          <div class="delete-modal">
+              <h3>Delete Item?</h3>
+              <p>This action cannot be undone.</p>
+              <div class="modal-buttons">
+                  <button class="btn btn-secondary" onclick="hideDeleteConfirm()">Cancel</button>
+                  <button class="btn btn-primary" onclick="confirmDelete()" style="background: #e74c3c;">Delete</button>
+              </div>
+          </div>
+      </div>
+
+      <!-- Color Picker -->
+      <div id="color-picker" class="color-picker">
+          <div class="color-option red" onclick="changeColor('red')"></div>
+          <div class="color-option orange" onclick="changeColor('orange')"></div>
+          <div class="color-option yellow" onclick="changeColor('yellow')"></div>
+          <div class="color-option green" onclick="changeColor('green')"></div>
+          <div class="color-option blue" onclick="changeColor('blue')"></div>
+          <div class="color-option purple" onclick="changeColor('purple')"></div>
+          <div class="color-option pink" onclick="changeColor('pink')"></div>
+          <div class="color-option gray" onclick="changeColor('gray')"></div>
+      </div>
+      <script src="MainScript.js"></script>    
+  </body>
+</html>
+
